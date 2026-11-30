@@ -2,7 +2,6 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFAB from "./WhatsAppFAB";
 import ScrollToTop from "./ScrollToTop";
-import NewsPopup from "@/components/ui/NewsPopup";
 
 export default function Layout({ children }) {
   return (
@@ -20,7 +19,6 @@ export default function Layout({ children }) {
       </main>
       <Footer />
       <WhatsAppFAB />
-      <NewsPopup />
     </div>
   );
 }

@@ -51,7 +51,7 @@ function formatAmount(sponsorship) {
     sponsorship.monthly_amount ??
     sponsorship.donation?.amount;
   if (!amount) return "—";
-  return `$${Number(amount).toLocaleString()}${sponsorship.monthly_amount ? "/mo" : ""}`;
+  return `USD ${Number(amount).toLocaleString()}${sponsorship.monthly_amount ? "/mo" : ""}`;
 }
 
 export default function SponsorshipsManager() {
@@ -84,7 +84,7 @@ export default function SponsorshipsManager() {
     { label: "Paused", value: pausedCount, icon: Pause, color: "text-amber-600", bg: "bg-amber-50" },
     { label: "Cancelled", value: cancelledCount, icon: XCircle, color: "text-gray-600", bg: "bg-gray-50" },
     { label: "Re-sponsorships", value: reassignedCount, icon: RotateCcw, color: "text-vibrant-blue", bg: "bg-vibrant-blue/10" },
-    { label: "Total Amount", value: `$${totalAmount.toLocaleString()}`, icon: DollarSign, color: "text-hope-orange", bg: "bg-hope-orange/10" },
+    { label: "Total Amount", value: `USD ${totalAmount.toLocaleString()}`, icon: DollarSign, color: "text-hope-orange", bg: "bg-hope-orange/10" },
   ];
 
   const filtered = sponsorships.filter((s) => {

@@ -22,7 +22,7 @@ test("selecting an existing child does not duplicate or reset checkout choices",
 });
 
 test("monthly renewal remains explicit and preserves other selected children", () => {
-  let cart = addSponsorshipChild(emptyCart(), child("a"), "education");
+  let cart = addSponsorshipChild(emptyCart(), child("a"), "full");
   cart = addSponsorshipChild(cart, child("b"));
   cart = addSponsorshipChild(cart, child("a"), "monthly");
   assert.equal(cart.items.length, 2);
@@ -32,41 +32,39 @@ test("monthly renewal remains explicit and preserves other selected children", (
       (item) => item.support_type === "monthly" && item.amount === 25,
     ),
   );
-  assert.equal(cart.items[0].one_time_type, "education");
+  assert.equal(cart.items[0].one_time_type, "full");
   assert.equal(
     validateSponsorshipAllocation(cart.items, 50, "monthly").length,
     2,
   );
 });
 
-test("a newly selected child starts on Education fees ($100)", () => {
+test("a newly selected child starts on the full year (USD 300)", () => {
   const cart = addSponsorshipChild(emptyCart(), child("a"));
   assert.equal(cart.frequency, "one-time");
   assert.deepEqual(
     cart.items.map(({ support_type, amount }) => ({ support_type, amount })),
-    [{ support_type: "education", amount: 100 }],
+    [{ support_type: "full", amount: 300 }],
   );
 });
 
-test("donor can choose Education, Supplies, Meals ($100) or Full ($300)", () => {
+test("one-time sponsorship is the full year only (USD 300); USD 100 plans are retired", () => {
   let cart = emptyCart();
-  cart = addSponsorshipChild(cart, child("a"), "education");
-  cart = addSponsorshipChild(cart, child("b"), "supplies");
-  cart = addSponsorshipChild(cart, child("c"), "meals");
-  cart = addSponsorshipChild(cart, child("d"), "full");
+  cart = addSponsorshipChild(cart, child("a"), "full");
+  cart = addSponsorshipChild(cart, child("b"), "full");
+  // A retired USD 100 plan is not accepted as a new choice.
+  cart = addSponsorshipChild(cart, child("c"), "education");
   assert.deepEqual(
     cart.items.map((item) => [item.support_type, item.amount]),
     [
-      ["education", 100],
-      ["supplies", 100],
-      ["meals", 100],
+      ["full", 300],
       ["full", 300],
     ],
   );
   assert.equal(getSponsorshipSubtotal(cart.items), 600);
   assert.equal(
     validateSponsorshipAllocation(cart.items, 600, "one-time").length,
-    4,
+    2,
   );
 });
 
@@ -90,7 +88,7 @@ test("monthly support is $25 or $50 per child", () => {
 });
 
 test("plans and monthly amounts survive frequency switches and reloads", () => {
-  let cart = addSponsorshipChild(emptyCart(), child("a"), "meals");
+  let cart = addSponsorshipChild(emptyCart(), child("a"), "full");
   cart = addSponsorshipChild(cart, child("b"), "full");
   cart = addSponsorshipChild(cart, child("a"), "monthly", 50);
   assert.deepEqual(
@@ -104,7 +102,7 @@ test("plans and monthly amounts survive frequency switches and reloads", () => {
   assert.deepEqual(
     back.items.map((item) => [item.support_type, item.amount]),
     [
-      ["meals", 100],
+      ["full", 300],
       ["full", 300],
     ],
   );
@@ -115,7 +113,7 @@ test("plans and monthly amounts survive frequency switches and reloads", () => {
   );
 });
 
-test("old carts with a custom one-time amount move to Education fees ($100)", () => {
+test("old carts with a custom amount or a USD 100 plan move to the full year (USD 300)", () => {
   const cart = restoreSponsorshipCart([
     { child_id: "a", first_name: "A", support_type: "one-time", one_time_amount: "72.50" },
     { child_id: "a", first_name: "Duplicate", support_type: "full" },
@@ -127,8 +125,8 @@ test("old carts with a custom one-time amount move to Education fees ($100)", ()
   assert.deepEqual(
     cart.items.map((item) => [item.support_type, item.amount]),
     [
-      ["education", 100],
-      ["supplies", 100],
+      ["full", 300],
+      ["full", 300],
     ],
   );
   assert.equal(cart.items[0].first_name, "A");

@@ -60,8 +60,8 @@ export function SponsorshipCartProvider({ children }) {
     }));
   }, []);
 
-  // supportType: "education" | "supplies" | "meals" | "full" | "monthly".
-  // Without one, a new child starts on Education fees ($100), or $25/month
+  // supportType: "full" | "monthly" (the USD 100 plans are retired).
+  // Without one, a new child starts on the full year (USD 300), or USD 25/month
   // when the cart is already monthly.
   const addToCart = useCallback((child, supportType, monthlyAmount) => {
     if (typeof child?.id !== "string" || !child.id) return;

@@ -35,25 +35,22 @@ export function minDonationFor(frequency) {
     ? MIN_MONTHLY_DONATION
     : MIN_ONE_TIME_DONATION;
 }
-// Child sponsorship (per child, per calendar year, $300 target):
-// - one payment: $100 for Education fees, School supplies OR Meals,
-//   or $300 for a full year; or
-// - monthly: $25 or $50 per month until the $300 target is reached.
+// Child sponsorship (per child, per calendar year, USD 300 target):
+// - one payment: USD 300 for a full year; or
+// - monthly: USD 25 or USD 50 per month until the USD 300 target is reached.
+// The USD 100 partial plans (Education fees, School supplies, Meals) are no
+// longer offered. They stay recordable so earlier payments are never lost.
 // "one-time" (a custom amount) is no longer offered. It stays recordable
 // only so payments made under the old checkout are never lost.
 export const MIN_ONE_TIME_SPONSORSHIP = 25;
 export const DEFAULT_ONE_TIME_SPONSORSHIP = MIN_ONE_TIME_SPONSORSHIP;
 export const ANNUAL_SPONSORSHIP_TARGET = 300;
 export const MIN_SPONSORSHIP_PAYMENT = 100;
-export const DEFAULT_SPONSORSHIP_PLAN = "education";
+export const DEFAULT_SPONSORSHIP_PLAN = "full";
 export const MONTHLY_SPONSORSHIP_AMOUNTS = Object.freeze([25, 50]);
 export const DEFAULT_MONTHLY_SPONSORSHIP = 25;
-export const ANNUAL_SPONSORSHIP_PLANS = Object.freeze([
-  "education",
-  "supplies",
-  "meals",
-  "full",
-]);
+// Annual plans a donor can choose today.
+export const ANNUAL_SPONSORSHIP_PLANS = Object.freeze(["full"]);
 export const SPONSORSHIP_OPTIONS = Object.freeze([
   {
     id: "education",
@@ -61,6 +58,7 @@ export const SPONSORSHIP_OPTIONS = Object.freeze([
     label: "Education fees",
     description: "Education fees for one year",
     group: "Partial annual sponsorship",
+    selectable: false,
   },
   {
     id: "supplies",
@@ -68,6 +66,7 @@ export const SPONSORSHIP_OPTIONS = Object.freeze([
     label: "School supplies",
     description: "Uniforms, books, and school supplies for one year",
     group: "Partial annual sponsorship",
+    selectable: false,
   },
   {
     id: "meals",
@@ -75,6 +74,7 @@ export const SPONSORSHIP_OPTIONS = Object.freeze([
     label: "Meals",
     description: "Meals for one year",
     group: "Partial annual sponsorship",
+    selectable: false,
   },
   {
     id: "full",
@@ -95,7 +95,7 @@ export const SPONSORSHIP_OPTIONS = Object.freeze([
     id: "monthly",
     amount: DEFAULT_MONTHLY_SPONSORSHIP,
     label: "Monthly support",
-    description: "$25 or $50 per month toward the $300 annual target",
+    description: "USD 25 or USD 50 per month toward the USD 300 annual target",
     group: "Monthly",
   },
 ]);
@@ -189,10 +189,10 @@ export function sponsorshipRemaining(funded = 0) {
 export function sponsorshipSelectionError(item, funding) {
   const option = getSponsorshipOption(item.support_type);
   if (!option || !isSelectableSponsorshipOption(option.id))
-    return "Choose Education fees, School supplies or Meals ($100 each), a full year ($300), or monthly support.";
+    return "Choose a full year (USD 300) or monthly support.";
   if (!isValidSponsorshipAmount(item.amount, option.id))
     return option.id === "monthly"
-      ? "Choose $25 or $50 per month."
+      ? "Choose USD 25 or USD 50 per month."
       : "Please choose a sponsorship option again.";
   if (!funding)
     return "We could not confirm this child’s availability. Please try again.";
@@ -212,13 +212,13 @@ export function sponsorshipSelectionError(item, funding) {
       : "We could not confirm this child’s availability. Please try again.";
   const remaining = sponsorshipRemaining(funding.funded_amount);
   if (remaining === 0)
-    return "This child's $300 support for this year is complete. Please choose another child.";
+    return "This child's USD 300 support for this year is complete. Please choose another child.";
   if (Number(item.amount) > remaining)
     return remaining >= 25 && option.id === "monthly"
-      ? `Only $${remaining} remains for this child this year. Choose $25 per month or sponsor another child.`
-      : remaining >= MIN_SPONSORSHIP_PAYMENT
-        ? `Only $${remaining} remains for this child this year. Choose a $100 option or sponsor another child.`
-        : `Only $${remaining} remains for this child this year. Please choose another child.`;
+      ? `Only USD ${remaining} remains for this child this year. Choose USD 25 per month or sponsor another child.`
+      : remaining >= 25
+        ? `Only USD ${remaining} remains for this child this year. Switch to monthly support or sponsor another child.`
+        : `Only USD ${remaining} remains for this child this year. Please choose another child.`;
   return null;
 }
 

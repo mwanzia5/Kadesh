@@ -73,7 +73,7 @@ export default function DonationsManager() {
   const pendingCount = donations.filter((d) => d.status === "pending").length;
 
   const stats = [
-    { label: "Total Raised", value: `$${totalAmount.toLocaleString()}`, icon: DollarSign, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { label: "Total Raised", value: `USD ${totalAmount.toLocaleString()}`, icon: DollarSign, color: "text-emerald-600", bg: "bg-emerald-50" },
     { label: "Total Donations", value: donations.length, icon: Heart, color: "text-vibrant-blue", bg: "bg-vibrant-blue/10" },
     { label: "Completed", value: completedCount, icon: CheckCircle, color: "text-emerald-600", bg: "bg-emerald-50" },
     { label: "Pending", value: pendingCount, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
@@ -87,7 +87,7 @@ export default function DonationsManager() {
       d.phone || "",
       d.location || "",
       d.amount,
-      d.currency || "USD",
+      "USD",
       d.frequency || "one-time",
       d.status,
       d.payment_reference || "",
@@ -254,10 +254,9 @@ export default function DonationsManager() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <span className="font-display text-sm font-bold text-deep-navy">
-                          ${Number(donation.amount).toLocaleString()}
+                          USD {Number(donation.amount).toLocaleString()}
                         </span>
-                        <span className="text-xs text-on-surface-variant ml-1">{donation.currency || "USD"}</span>
-                      </td>
+                                              </td>
                       <td className="px-6 py-4 text-center">
                         <span className="text-xs font-medium text-on-surface-variant capitalize">
                           {donation.frequency || "one-time"}

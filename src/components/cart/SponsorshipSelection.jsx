@@ -34,7 +34,7 @@ export function AnnualSponsorshipSummary({ sponsorship }) {
         <>
           <p className="mt-1">
             {progress.funding_available === false ? "Last known: " : ""}
-            ${Number(progress.funded_amount).toLocaleString()} of $300 raised toward annual support
+            USD {Number(progress.funded_amount).toLocaleString()} of USD 300 raised toward annual support
             from all sponsors
           </p>
           <progress
@@ -76,7 +76,7 @@ export function AnnualSponsorshipSummary({ sponsorship }) {
             }
             className="mt-3 block font-semibold text-blue-700 underline"
           >
-            Make this month&apos;s $
+            Make this month&apos;s USD{" "}
             {Number(sponsorship.monthly_amount) || 25} contribution
           </Link>
         )
@@ -88,8 +88,7 @@ export function AnnualSponsorshipSummary({ sponsorship }) {
 const radioCard = (selected, disabled) =>
   `flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-blue-300 ${selected ? "border-blue-600 bg-blue-50 text-blue-950" : "border-slate-200 bg-white hover:border-blue-300"} ${disabled ? "cursor-default opacity-60" : ""}`;
 
-// One payment: $100 toward Education fees, School supplies OR Meals,
-// or $300 for a full year.
+// One payment: USD 300 for a full year.
 export function SponsorshipPlanSelect({
   value,
   onChange,
@@ -104,7 +103,7 @@ export function SponsorshipPlanSelect({
         {name || "Support option"}
       </legend>
       <p className="mb-2 text-xs text-slate-500">
-        Choose where your $100 goes, or cover the full year for $300.
+        Cover education fees, school supplies and meals for the full year.
       </p>
       {options.map((option) => (
         <label key={option.id} className={radioCard(value === option.id, disabled)}>
@@ -119,7 +118,7 @@ export function SponsorshipPlanSelect({
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-semibold">
               <span>{option.label}</span>
-              <span>${option.amount} for the year</span>
+              <span>USD {option.amount} for the year</span>
             </span>
             <span className="mt-1 block text-xs leading-5 text-slate-600">
               {option.description}. One payment.
@@ -131,7 +130,7 @@ export function SponsorshipPlanSelect({
   );
 }
 
-// Monthly: $25 or $50 a month, up to the $300 yearly target per child.
+// Monthly: USD 25 or USD 50 a month, up to the USD 300 yearly target per child.
 export function MonthlyAmountSelect({ value, onChange, name, disabled = false }) {
   const groupId = useId();
   return (
@@ -151,9 +150,9 @@ export function MonthlyAmountSelect({ value, onChange, name, disabled = false })
               className="mt-1 h-4 w-4 shrink-0 accent-blue-700"
             />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">${amount} per month</span>
+              <span className="block font-semibold">USD {amount} per month</span>
               <span className="mt-1 block text-xs leading-5 text-slate-600">
-                Reaches the ${ANNUAL_SPONSORSHIP_TARGET} yearly target in{" "}
+                Reaches the USD {ANNUAL_SPONSORSHIP_TARGET} yearly target in{" "}
                 {ANNUAL_SPONSORSHIP_TARGET / amount} months.
               </span>
             </span>
@@ -247,7 +246,7 @@ export function SponsorshipCartSelection({
                   <p className="text-xs text-slate-500">{option?.label}</p>
                 </div>
                 <span className="font-semibold text-deep-navy">
-                  ${Number(item.amount || 0).toLocaleString()}
+                  USD {Number(item.amount || 0).toLocaleString()}
                   {frequency === "monthly" ? "/mo" : ""}
                 </span>
                 <button
@@ -286,7 +285,7 @@ export function SponsorshipCartSelection({
                 <div className="mt-3">
                   <p className="text-xs text-slate-600">
                     {progress.funding_available === false ? "Last known: " : ""}
-                    ${Number(progress.funded_amount).toLocaleString()} of $300
+                    USD {Number(progress.funded_amount).toLocaleString()} of USD 300
                     received in {currentFundingYear()}
                   </p>
                   <progress
@@ -321,14 +320,14 @@ export function SponsorshipCartSelection({
       </div>
       <div className="mt-3 flex justify-between rounded-xl bg-blue-50 p-4 font-semibold text-deep-navy">
         <span>Total{frequency === "monthly" ? " per month" : ""}</span>
-        <span>${subtotal.toLocaleString()}</span>
+        <span>USD {subtotal.toLocaleString()}</span>
       </div>
       <p className="mt-3 text-xs leading-5 text-slate-500">
         {!editable
           ? "Choose or change each child’s support option and amount at sponsorship checkout."
           : frequency === "monthly"
-            ? "Monthly support is paid through checkout each month: $25 or $50 per child toward a $300 yearly target. Once a child reaches $300 for the year, you'll be asked to choose another child."
-            : "One payment supports all selected children: $100 toward Education fees, School supplies or Meals, or $300 for a full year. Each child can receive up to $300 per year."}
+            ? "Monthly support is paid through checkout each month: USD 25 or USD 50 per child toward a USD 300 yearly target. Once a child reaches USD 300 for the year, you'll be asked to choose another child."
+            : "One payment supports all selected children: USD 300 per child for a full year. Each child can receive up to USD 300 per year."}
       </p>
     </div>
   );
@@ -364,7 +363,7 @@ export function AnnualFundingNotice() {
         <p className="font-semibold">Annual sponsorship target reached</p>
         <p className="mt-1 text-sm leading-6">
           {children.join(", ")} {children.length === 1 ? "has" : "have"} reached
-          the $300 target for {currentFundingYear()}. Please choose another
+          the USD 300 target for {currentFundingYear()}. Please choose another
           child for your next monthly contribution.
         </p>
         <Link

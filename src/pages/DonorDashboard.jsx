@@ -35,7 +35,7 @@ import {
 import { cn, getGravatarUrl } from "@/lib/utils";
 import { monthlyGiftStatus, monthlySponsorshipStatus } from "@/lib/monthlyGiving";
 import { validateProfile, profileHasChanges } from "@/lib/profileValidation";
-import { KES_PER_USD, SPONSORSHIP_CHECKOUT } from "@/lib/sponsorship";
+import { SPONSORSHIP_CHECKOUT } from "@/lib/sponsorship";
 import { useSponsorshipCart } from "@/context/SponsorshipCartContext";
 
 import { AnnualFundingNotice } from "@/components/cart/SponsorshipSelection";
@@ -128,19 +128,6 @@ function ProfileField({ id, label, required, optional, hint, error, children }) 
   );
 }
 
-// Gift amounts are recorded in USD; Paystack charges them in KES.
-function chargedLabel(donation) {
-  const kes = Number(donation.converted_amount);
-  if (donation.currency === "KES" && Number.isFinite(kes) && kes > 0)
-    return `KSh ${kes.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-  if (donation.currency === "KES") {
-    const estimate = Number(donation.amount) * KES_PER_USD;
-    return Number.isFinite(estimate)
-      ? `KSh ${estimate.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
-      : "KES";
-  }
-  return donation.currency || "USD";
-}
 
 export default function DonorDashboard() {
   const {
@@ -258,7 +245,7 @@ export default function DonorDashboard() {
 
   // Reactivating a cancelled sponsorship always needs a new payment. The
   // child is added to the sponsorship cart with the chosen plan (one-time
-  // Education fees $100, or $25/month) and the donor goes to the normal
+  // full year USD 300, or USD 25/month) and the donor goes to the normal
   // secure checkout, where the plan/amount can still be changed. Checkout
   // re-checks the child's availability before taking payment, and the
   // sponsorship only becomes active once Paystack verifies the payment.
@@ -279,7 +266,7 @@ export default function DonorDashboard() {
       });
       return;
     }
-    addToCart(child, plan === "monthly" ? "monthly" : "education");
+    addToCart(child, plan === "monthly" ? "monthly" : "full");
     navigate(SPONSORSHIP_CHECKOUT);
   };
 
@@ -517,7 +504,7 @@ export default function DonorDashboard() {
                       ? `${monthlySponsorship.dueChildren
                           .map(
                             (c) =>
-                              `${c.child?.first_name || "Your child"} ($${c.monthlyAmount}/month${
+                              `${c.child?.first_name || "Your child"} (USD ${c.monthlyAmount}/month${
                                 c.monthsBehind > 1
                                   ? `, ${c.monthsBehind} months unpaid`
                                   : ""
@@ -534,7 +521,7 @@ export default function DonorDashboard() {
                   onClick={handlePayMonthlySponsorship}
                   className="shrink-0"
                 >
-                  Pay ${monthlySponsorship.dueTotal.toLocaleString()} for this month
+                  Pay USD {monthlySponsorship.dueTotal.toLocaleString()} for this month
                 </Button>
               )}
             </div>
@@ -564,7 +551,7 @@ export default function DonorDashboard() {
                       : "This month's gift is complete — thank you"}
                   </p>
                   <p className="mt-1 font-body text-sm text-on-surface-variant">
-                    Last monthly gift: $
+                    Last monthly gift: USD{" "}
                     {monthlyGift.lastAmount.toLocaleString()} on{" "}
                     {formatMonthDate(monthlyGift.lastDate)}.{" "}
                     {monthlyGift.due
@@ -580,7 +567,7 @@ export default function DonorDashboard() {
                   to={`/donate?frequency=monthly&amount=${encodeURIComponent(monthlyGift.lastAmount)}`}
                   className="shrink-0"
                 >
-                  Give ${monthlyGift.lastAmount.toLocaleString()} this month
+                  Give USD {monthlyGift.lastAmount.toLocaleString()} this month
                 </Button>
               )}
             </div>
@@ -702,7 +689,7 @@ export default function DonorDashboard() {
                   </p>
                   <p className="mx-auto mt-2 max-w-md font-body text-sm text-on-surface-variant">
                     {statusFilter === "All"
-                      ? "Sponsor a child from $100, or $25 a month. After payment, they'll appear here."
+                      ? "Sponsor a child for USD 300 a year, or USD 25 a month. After payment, they'll appear here."
                       : "Try another filter to see your other sponsorships."}
                   </p>
                   {statusFilter === "All" ? (
@@ -820,10 +807,7 @@ export default function DonorDashboard() {
                         <div className="flex items-center justify-between gap-4 sm:justify-end">
                           <div className="text-left sm:text-right">
                             <p className="font-body text-base font-bold text-deep-navy">
-                              ${Number(donation.amount).toLocaleString()}
-                            </p>
-                            <p className="font-body text-xs text-on-surface-variant">
-                              Charged {chargedLabel(donation)}
+                              USD {Number(donation.amount).toLocaleString()}
                             </p>
                           </div>
                           <DonationStatusBadge status={donation.status} />

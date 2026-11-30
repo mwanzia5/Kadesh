@@ -25,8 +25,7 @@ export function getSponsorshipSubtotal(items) {
   );
 }
 
-// A cart item remembers both an annual plan (Education fees, School supplies,
-// Meals or Full year) and a monthly amount ($25/$50), so switching the cart
+// A cart item remembers both an annual plan (Full year) and a monthly amount (USD 25/50), so switching the cart
 // between "one payment" and "monthly" never loses the donor's choices.
 export function normalizeSponsorshipItem(item) {
   if (!item || typeof item.child_id !== "string" || !item.child_id) return null;
@@ -41,7 +40,7 @@ export function normalizeSponsorshipItem(item) {
   )
     ? Number(item.monthly_amount)
     : DEFAULT_MONTHLY_SPONSORSHIP;
-  // The retired custom "one-time" amount becomes the default $100 plan.
+  // The retired custom "one-time" amount becomes the default full-year plan.
   const supportType = item.support_type === "monthly" ? "monthly" : annualPlan;
   return {
     child_id: item.child_id,
@@ -84,7 +83,7 @@ export function restoreSponsorshipCart(saved) {
   return { items: changeSponsorshipFrequency(items, frequency), frequency };
 }
 
-// supportType: an annual plan id or "monthly" (defaults to Education fees).
+// supportType: an annual plan id or "monthly" (defaults to the full year).
 // monthlyAmount: 25 or 50 when supportType is "monthly".
 export function addSponsorshipChild(cart, child, supportType, monthlyAmount) {
   const requested =

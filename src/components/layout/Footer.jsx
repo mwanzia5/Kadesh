@@ -12,7 +12,7 @@ import {
   YoutubeIcon,
   LinkedinIcon,
 } from "@/components/ui/SocialIcons";
-import { SITE_CONFIG } from "@/constants";
+import { OFFICE_ADDRESSES, SITE_CONFIG } from "@/constants";
 import { PROGRAM_CATEGORIES } from "@/lib/programs";
 
 // Only show social networks that have a real link (placeholders are "#").
@@ -161,16 +161,21 @@ export default function Footer() {
                   {SITE_CONFIG.phone}
                 </a>
               </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
-                <address className="not-italic leading-5">
-                  {SITE_CONFIG.address.map((line) => (
-                    <span key={line} className="block">
-                      {line}
+              {OFFICE_ADDRESSES.map((office) => (
+                <li key={office.name} className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
+                  <address className="not-italic leading-5">
+                    <span className="block font-semibold text-white/90">
+                      {office.name}
                     </span>
-                  ))}
-                </address>
-              </li>
+                    {office.lines.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </address>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
