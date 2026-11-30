@@ -127,7 +127,7 @@ test("the twelfth $25 payment fits; funded children request a new selection", ()
   );
   assert.match(
     sponsorshipSelectionError(item("full", 300), funding(50)),
-    /Choose a \$100 option or sponsor another child/i,
+    /Switch to monthly support or sponsor another child/i,
   );
   assert.equal(
     sponsorshipSelectionError(item("monthly", 50), funding(250)),
@@ -135,11 +135,12 @@ test("the twelfth $25 payment fits; funded children request a new selection", ()
   );
   assert.match(
     sponsorshipSelectionError(item("monthly", 50), funding(275)),
-    /Choose \$25 per month or sponsor another child/i,
+    /Choose USD 25 per month or sponsor another child/i,
   );
+  // The USD 100 partial plans are retired and can no longer be chosen.
   assert.match(
-    sponsorshipSelectionError(item("education", 100), funding(250)),
-    /Please choose another child/i,
+    sponsorshipSelectionError(item("education", 100), funding(0)),
+    /full year \(USD 300\) or monthly support/i,
   );
 });
 test("unknown availability and reserved children cannot proceed to payment", () => {
@@ -204,13 +205,13 @@ test("legacy one-time payments from $25 stay recordable on the server", () => {
   // The custom one-time amount can no longer be chosen at checkout.
   assert.match(
     sponsorshipSelectionError(item("one-time", 75.55), funding(0)),
-    /\$100 each/,
+    /full year \(USD 300\) or monthly support/,
   );
   assert.equal(isValidSponsorshipAmount(50, "monthly"), true);
   assert.equal(isValidSponsorshipAmount(30, "monthly"), false);
   assert.match(
     sponsorshipSelectionError(item("monthly", 30), funding(0)),
-    /\$25 or \$50 per month/,
+    /USD 25 or USD 50 per month/,
   );
   assert.deepEqual(
     validateSponsorshipAllocation([item("monthly", 50)], 50, "monthly"),
@@ -230,10 +231,6 @@ test("missing annual metadata allows confirmed available children without fabric
   assert.equal(hasAnnualFundingAmount(unavailable), false);
   assert.equal(hasAnnualFundingAmount(funding(0)), true);
   assert.equal(hasAnnualFundingAmount(funding("")), false);
-  assert.equal(
-    sponsorshipSelectionError(item("education", 100), unavailable),
-    null,
-  );
   assert.equal(sponsorshipSelectionError(item("full", 300), unavailable), null);
   for (const restrictions of [
     { pending: true },
@@ -243,18 +240,18 @@ test("missing annual metadata allows confirmed available children without fabric
     { child_status: undefined },
   ]) {
     assert.ok(
-      sponsorshipSelectionError(item("meals", 100), {
+      sponsorshipSelectionError(item("full", 300), {
         ...unavailable,
         ...restrictions,
       }),
     );
   }
   assert.match(
-    sponsorshipSelectionError(item("supplies", 100), {
+    sponsorshipSelectionError(item("full", 300), {
       ...unavailable,
       funded_amount: 275,
     }),
-    /choose another child/i,
+    /sponsor another child/i,
   );
   assert.equal(
     annualChildStatus(
@@ -283,15 +280,15 @@ test("new-year totals reopen annual-funded children while preserving legacy rese
   );
   assert.equal(annualChildStatus(child, undefined), "sponsored");
 });
-test("persisted cart migration defaults to Education fees ($100) and derives prices from known plans", () => {
+test("persisted cart migration defaults to the full year (USD 300) and derives prices from known plans", () => {
   assert.equal(
     normalizeSponsorshipItem({ child_id: "a", amount: 1 }).amount,
-    100,
+    300,
   );
   assert.equal(
     normalizeSponsorshipItem({ child_id: "a", support_type: "one-time", amount: 25 })
       .support_type,
-    "education",
+    "full",
   );
   assert.equal(normalizeSponsorshipItem(item("full", 1)).amount, 300);
   const monthly = normalizeSponsorshipItem({
@@ -299,7 +296,8 @@ test("persisted cart migration defaults to Education fees ($100) and derives pri
     one_time_type: "education",
   });
   assert.equal(monthly.amount, 25);
-  assert.equal(monthly.one_time_type, "education");
+  // Carts saved with a retired USD 100 plan move to the full year.
+  assert.equal(monthly.one_time_type, "full");
   assert.equal(normalizeSponsorshipItem(null), null);
   assert.equal(normalizeSponsorshipItem({ amount: 50 }), null);
 });

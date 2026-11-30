@@ -14,9 +14,9 @@ export default function FundingProgress({ funding }) {
   return (
     <div className="mb-3 space-y-2 text-xs text-slate-600">
       {funding.funding_available === false && <p>Last known funding totals</p>}
-      <p>${amount.toLocaleString()} raised of ${ANNUAL_SPONSORSHIP_TARGET} annual goal</p>
+      <p>USD {amount.toLocaleString()} raised of USD {ANNUAL_SPONSORSHIP_TARGET} annual goal</p>
       <progress max={ANNUAL_SPONSORSHIP_TARGET} value={Math.min(amount, ANNUAL_SPONSORSHIP_TARGET)} aria-label="Annual support funding progress" className="h-2 w-full accent-blue-700" />
-      <div className="flex flex-wrap justify-between gap-1"><span>{percent}% funded</span><span>${sponsorshipRemaining(amount).toLocaleString()} still needed for {currentFundingYear()}</span></div>
+      <div className="flex flex-wrap justify-between gap-1"><span>{percent}% funded</span><span>USD {sponsorshipRemaining(amount).toLocaleString()} still needed for {currentFundingYear()}</span></div>
     </div>
   );
 }

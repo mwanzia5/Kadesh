@@ -118,19 +118,14 @@ function normalizeLocationKey(location) {
     .trim();
 }
 
-function locationLabelScore(label) {
-  const words = String(label || "")
-    .split(/[\s,]+/)
-    .filter(Boolean);
-  const properlyCasedWords = words.filter((word) =>
-    /^[A-Z][a-zÀ-öø-ÿ'’.-]*$/.test(word),
-  ).length;
-  const separatorScore = (label.match(/, /g) || []).length * 2;
-  const lowerCasePenalty = words.filter((word) =>
-    /^[a-zà-öø-ÿ]+$/.test(word),
-  ).length;
+const LOCATION_SITES = [
+  { key: "kampala", label: "Kampala, Uganda" },
+  { key: "iganga", label: "Iganga, Uganda" },
+];
 
-  return properlyCasedWords * 3 + separatorScore - lowerCasePenalty;
+function locationSiteKey(location) {
+  const key = normalizeLocationKey(location);
+  return LOCATION_SITES.find((site) => key.includes(site.key))?.key || null;
 }
 
 function statusLabel(status) {
@@ -451,45 +446,20 @@ export default function SponsorAChild() {
     [children],
   );
 
-  const locationOptions = useMemo(() => {
-    const groups = new Map();
-
-    children.forEach((child) => {
-      const cleaned = cleanLocationDisplay(child.location);
-      const key = normalizeLocationKey(cleaned);
-      if (!key || !cleaned) return;
-
-      if (!groups.has(key)) {
-        groups.set(key, new Map());
-      }
-
-      const variants = groups.get(key);
-      variants.set(cleaned, (variants.get(cleaned) || 0) + 1);
-    });
-
-    return Array.from(groups.entries())
-      .map(([key, variants]) => {
-        const rankedVariants = Array.from(variants.entries()).sort(
-          ([labelA, countA], [labelB, countB]) => {
-            const scoreDifference =
-              locationLabelScore(labelB) - locationLabelScore(labelA);
-            if (scoreDifference !== 0) return scoreDifference;
-            if (countB !== countA) return countB - countA;
-            return labelA.localeCompare(labelB);
-          },
-        );
-
-        return {
-          key,
-          label: rankedVariants[0]?.[0] || key,
-          count: Array.from(variants.values()).reduce(
-            (total, count) => total + count,
-            0,
-          ),
-        };
-      })
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, [children]);
+  // The location filter offers just our two sites. A child's location is
+  // matched to a site by its town name, so spelling variants such as
+  // "Kampala Uganda" or "kampala, uganda" all count as "Kampala, Uganda".
+  const locationOptions = useMemo(
+    () =>
+      LOCATION_SITES.map((site) => ({
+        key: site.key,
+        label: site.label,
+        count: children.filter(
+          (child) => locationSiteKey(child.location) === site.key,
+        ).length,
+      })),
+    [children],
+  );
 
   const locationLabelByKey = useMemo(
     () =>
@@ -542,7 +512,7 @@ export default function SponsorAChild() {
         [name, location, school, grade].some((value) => value.includes(query));
       const matchesLocation =
         locationFilter === "All" ||
-        normalizeLocationKey(child.location) === locationFilter;
+        locationSiteKey(child.location) === locationFilter;
       const matchesGender =
         genderFilter === "All" || gender === genderFilter.toLowerCase();
       const matchesStatus =
@@ -722,7 +692,7 @@ export default function SponsorAChild() {
                       {getCMSContent(
                         "sponsor",
                         "heroSubtitle",
-                        "Help a child learn, grow, and thrive with education fees, school supplies, and meals. Give $100 toward education fees, school supplies or meals, $300 for a full year, or $25–$50 a month.",
+                        "Help a child learn, grow, and thrive with education fees, school supplies, and meals. Give USD 300 for a full year, or USD 25–50 a month.",
                       )}
                     </p>
                   </ScrollReveal>
@@ -808,7 +778,7 @@ export default function SponsorAChild() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-semibold text-deep-navy">
                 {cartCount} {cartCount === 1 ? "child" : "children"} selected ·
-                ${subtotal}
+                USD {subtotal}
                 {frequency === "monthly" ? " / month" : ""}
               </p>
               <Link
@@ -1144,7 +1114,7 @@ export default function SponsorAChild() {
                         child={child}
                         locationLabel={
                           locationLabelByKey.get(
-                            normalizeLocationKey(child.location),
+                            locationSiteKey(child.location),
                           ) || cleanLocationDisplay(child.location)
                         }
                         onSponsored={setCartAlert}

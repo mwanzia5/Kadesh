@@ -4,7 +4,7 @@ import { fetchAnnualFunding } from "../src/lib/annualFunding.js";
 import { sponsorshipSelectionError } from "../supabase/functions/_shared/sponsorship-rules.js";
 
 const child = { id: "child-a", sponsorship_status: "available" };
-const selection = { child_id: child.id, support_type: "education", amount: 100 };
+const selection = { child_id: child.id, support_type: "full", amount: 300 };
 function client({
   annual = { data: null, error: { code: "PGRST202" } },
   children = { data: [child], error: null },

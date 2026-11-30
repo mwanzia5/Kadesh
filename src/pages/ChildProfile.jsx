@@ -75,7 +75,7 @@ export default function ChildProfile() {
 
   // How the donor wants to support this child before adding to the cart.
   const [giveMode, setGiveMode] = useState("one-time");
-  const [annualPlan, setAnnualPlan] = useState("education");
+  const [annualPlan, setAnnualPlan] = useState("full");
   const [monthlyAmount, setMonthlyAmount] = useState(25);
 
   if (isLoading) {
@@ -274,11 +274,11 @@ export default function ChildProfile() {
                               <Heart className="h-5 w-5" aria-hidden="true" />
                               Sponsor This Child ·{" "}
                               {giveMode === "monthly"
-                                ? `$${monthlyAmount}/month`
-                                : `$${getSponsorshipOption(annualPlan)?.amount}`}
+                                ? `USD ${monthlyAmount}/month`
+                                : `USD ${getSponsorshipOption(annualPlan)?.amount}`}
                             </Button>
                             <p className="font-body text-xs text-on-surface-variant text-center">
-                              Each child can receive up to $300 per year. If{" "}
+                              Each child can receive up to USD 300 per year. If{" "}
                               {child.first_name}&apos;s support for this year is
                               already complete, we&apos;ll ask you to choose
                               another child at checkout. All children in your

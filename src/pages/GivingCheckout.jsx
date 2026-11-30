@@ -27,7 +27,6 @@ import {
 } from "@/components/cart/SponsorshipSelection";
 import { getAnnualFunding, useAnnualFunding } from "@/hooks/useAnnualFunding";
 import {
-  KES_PER_USD,
   currentFundingYear,
   donationAmountsFor,
   isValidDonationAmount,
@@ -38,18 +37,15 @@ import {
 } from "@/lib/sponsorship";
 import supabase from "@/supabase/client";
 
-// Every gift is shown in US dollars and charged by Paystack in Kenyan
-// shillings at KES_PER_USD. The donor sees the exact KSh charge before paying.
+// Every gift is shown to the donor in US dollars only. (Paystack still bills
+// the equivalent in Kenyan shillings at KES_PER_USD behind the scenes.)
 // key for the repeated-donor autofill (last donor details on this device)
 const AUTO_KEY = "khm_donor_autofill";
 
 function formatUSD(amount) {
-  return `$${Number(amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return `USD ${Number(amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
-function formatKES(amount) {
-  return `KSh ${Number(amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-}
 
 export default function GivingCheckout({ mode = "donation" }) {
   const { user, profile, loading: authLoading } = useDonorAuth();
@@ -79,7 +75,7 @@ export default function GivingCheckout({ mode = "donation" }) {
       ? requestedDonationAmount
       : presets[0];
   })();
-  // A larger custom monthly gift (e.g. $600) reopens in the custom box.
+  // A larger custom monthly gift (e.g. USD 600) reopens in the custom box.
   const initialCustomAmount =
     !donationAmountsFor(initialDonationFrequency).includes(
       requestedDonationAmount,
@@ -97,7 +93,7 @@ export default function GivingCheckout({ mode = "donation" }) {
   // Minimum for the "Enter a different amount" box.
   const minDonation = MIN_CUSTOM_DONATION;
   // Switching between monthly and one-time keeps a suggested amount that is
-  // valid for the new frequency (both start at $25).
+  // valid for the new frequency (both start at USD 25).
   const setFrequency = (next) => {
     if (isSponsorship) {
       setCartFrequency(next);
@@ -198,8 +194,6 @@ export default function GivingCheckout({ mode = "donation" }) {
   const isValidAmount = isSponsorship
     ? cartLoaded && cartCount > 0 && !sponsorshipError
     : isValidDonationAmount(baseAmount, isOther, donationFrequency);
-  // Exact amount Paystack will charge, shown to the donor before paying.
-  const chargeKES = isValidAmount ? usdToKesSubunits(baseAmount) / 100 : 0;
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const fieldErrors = {
@@ -296,7 +290,7 @@ export default function GivingCheckout({ mode = "donation" }) {
         message:
           sponsorshipError ||
           (!isValidAmount
-            ? `The minimum gift is $${minDonation}. Enter $${minDonation} or more, or select one of the suggested amounts.`
+            ? `The minimum gift is USD ${minDonation}. Enter USD ${minDonation} or more, or select one of the suggested amounts.`
             : "Please fill in all required fields correctly before continuing."),
       });
       return;
@@ -329,7 +323,7 @@ export default function GivingCheckout({ mode = "donation" }) {
       }
     }
 
-    // Always bill in KES at the fixed rate shown to the donor on this page.
+    // Paystack bills in KES at the fixed KES_PER_USD rate; donors only see USD.
     const amountInKESSubunit = usdToKesSubunits(baseAmount);
     const amountInKES = amountInKESSubunit / 100;
 
@@ -625,7 +619,7 @@ export default function GivingCheckout({ mode = "donation" }) {
         type: "error",
         message:
           sponsorshipError ||
-          `The minimum gift is $${minDonation}. Choose an amount or enter $${minDonation} or more.`,
+          `The minimum gift is USD ${minDonation}. Choose an amount or enter USD ${minDonation} or more.`,
       });
       return;
     }
@@ -727,7 +721,7 @@ export default function GivingCheckout({ mode = "donation" }) {
           }
         }}
       >
-        <span className="font-body text-2xl text-slate-500 sm:text-3xl">$</span>
+        <span className="mr-1 font-body text-2xl text-slate-500 sm:text-3xl">USD</span>
         {isOther ? (
           <input
             id="customAmount"
@@ -761,8 +755,8 @@ export default function GivingCheckout({ mode = "donation" }) {
         className={`mt-2 font-body text-xs ${customTooLow ? "text-red-600" : "text-slate-500"}`}
       >
         {customTooLow
-          ? `The minimum gift is $${minDonation}. Please enter $${minDonation} or more.`
-          : `Minimum gift $${minDonation}. Tap an amount below or choose Custom Amount.`}
+          ? `The minimum gift is USD ${minDonation}. Please enter USD ${minDonation} or more.`
+          : `Minimum gift USD ${minDonation}. Tap an amount below or choose Custom Amount.`}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -782,7 +776,7 @@ export default function GivingCheckout({ mode = "donation" }) {
                   : "border-transparent bg-[#0b2d47] text-white hover:-translate-y-0.5 hover:bg-[#12366d] hover:shadow-[0_14px_30px_-14px_rgba(11,45,71,.6)]"
               }`}
             >
-              <span className="self-start pt-6 text-sm sm:pt-8 sm:text-base">$</span>
+              <span className="mr-1 self-start pt-6 text-sm sm:pt-8 sm:text-base">USD</span>
               <span className="text-4xl leading-none sm:text-5xl">{whole}</span>
               <span className="self-start pt-6 text-sm sm:pt-8 sm:text-base">{cents}</span>
             </button>
@@ -951,7 +945,7 @@ export default function GivingCheckout({ mode = "donation" }) {
                         <p className="font-body text-xs text-slate-500">
                           {isSponsorship
                             ? "Pick one-time or monthly. You can change this before you pay."
-                            : `Gifts start at $${minDonation}, monthly or one-time.`}
+                            : `Gifts start at USD ${minDonation}, monthly or one-time.`}
                         </p>
                       </div>
                     </div>
@@ -972,16 +966,16 @@ export default function GivingCheckout({ mode = "donation" }) {
                               label: "One-time",
                               icon: Heart,
                               note: isSponsorship
-                                ? "$100 per need or $300 full year"
-                                : `Single gift, from $${minDonation}`,
+                                ? "USD 300 for a full year per child"
+                                : `Single gift, from USD ${minDonation}`,
                             },
                             {
                               value: "monthly",
                               label: "Monthly",
                               icon: Repeat,
                               note: isSponsorship
-                                ? "$25 or $50 per child / month"
-                                : `From $${minDonation}, each month`,
+                                ? "USD 25 or USD 50 per child / month"
+                                : `From USD ${minDonation}, each month`,
                             },
                           ].map(({ value, label, icon: Icon, note }) => {
                             const active = frequency === value;
@@ -1113,11 +1107,11 @@ export default function GivingCheckout({ mode = "donation" }) {
                               htmlFor="customAmount"
                               className="mb-2 block font-body text-sm font-semibold text-deep-navy"
                             >
-                              Custom amount (USD, minimum ${minDonation})
+                              Custom amount (minimum USD {minDonation})
                             </label>
                             <div className="relative">
                               <span className="absolute left-4 top-1/2 -translate-y-1/2 font-body text-slate-500">
-                                $
+                                USD
                               </span>
                               <input
                                 id="customAmount"
@@ -1135,7 +1129,7 @@ export default function GivingCheckout({ mode = "donation" }) {
                                   setCustomAmount(e.target.value);
                                   setResult(null);
                                 }}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-8 pr-4 font-body text-deep-navy outline-none transition focus:border-[#1e5bab] focus:bg-white focus:ring-4 focus:ring-[#1e5bab]/10"
+                                className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-14 pr-4 font-body text-deep-navy outline-none transition focus:border-[#1e5bab] focus:bg-white focus:ring-4 focus:ring-[#1e5bab]/10"
                               />
                             </div>
                             <p
@@ -1143,12 +1137,12 @@ export default function GivingCheckout({ mode = "donation" }) {
                               className="mt-2 text-xs text-slate-600"
                             >
                               {frequency === "monthly"
-                                ? `Custom monthly gifts start at $${minDonation} USD. For smaller gifts, choose a suggested amount above.`
-                                : `Custom gifts start at $${minDonation} USD. For smaller gifts, choose a suggested amount above.`}
+                                ? `Custom monthly gifts start at USD ${minDonation}. For smaller gifts, choose a suggested amount above.`
+                                : `Custom gifts start at USD ${minDonation}. For smaller gifts, choose a suggested amount above.`}
                             </p>
                             {customAmount !== "" && !isValidAmount && (
                               <p className="mt-1.5 font-body text-xs text-red-600">
-                                Please enter ${minDonation} or more, or select a
+                                Please enter USD {minDonation} or more, or select a
                                 suggested amount above.
                               </p>
                             )}
@@ -1175,20 +1169,7 @@ export default function GivingCheckout({ mode = "donation" }) {
                         <p className="mt-1 font-body text-xs leading-5 text-slate-600">
                           When you press the button below, a secure Paystack
                           window opens where you choose card, M-Pesa, Airtel
-                          Money or bank. Payments are in Kenyan shillings (KSh)
-                          at $1 = KSh {KES_PER_USD}.
-                          {isValidAmount && baseAmount > 0 && (
-                            <>
-                              {" "}
-                              You will be charged{" "}
-                              <span className="font-bold text-deep-navy">
-                                {formatKES(chargeKES)}
-                              </span>{" "}
-                              for this {formatUSD(baseAmount)} gift. Your bank
-                              or mobile money provider may apply its own
-                              exchange rate.
-                            </>
-                          )}
+                          Money or bank.
                         </p>
                       </div>
                     </div>
@@ -1439,7 +1420,7 @@ export default function GivingCheckout({ mode = "donation" }) {
                           ? giftSummary
                           : isSponsorship
                             ? sponsorshipError || "Choose a support option"
-                            : `Minimum $${minDonation}`,
+                            : `Minimum USD ${minDonation}`,
                       })}
                     </>
                   ) : donationStep === 2 ? (
@@ -1536,22 +1517,13 @@ export default function GivingCheckout({ mode = "donation" }) {
                         {frequency === "monthly" ? "Monthly (paid each month)" : "One-time"}
                       </dd>
                     </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-slate-500">Amount</dt>
-                      <dd className="font-semibold text-deep-navy">
-                        {formatUSD(baseAmount)}
-                      </dd>
-                    </div>
                     <div className="flex justify-between gap-4 border-t border-dashed border-slate-200 pt-3">
-                      <dt className="text-slate-500">You&apos;ll be charged</dt>
+                      <dt className="text-slate-500">Total</dt>
                       <dd className="text-right">
                         <span className="block font-display text-2xl font-bold text-deep-navy">
                           {isValidAmount && baseAmount > 0
-                            ? formatKES(chargeKES)
+                            ? formatUSD(baseAmount)
                             : "—"}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          at $1 = KSh {KES_PER_USD}
                         </span>
                       </dd>
                     </div>

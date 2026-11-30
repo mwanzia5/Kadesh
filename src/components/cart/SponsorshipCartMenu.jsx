@@ -131,7 +131,7 @@ export default function SponsorshipCartMenu({ onOpen }) {
                   Total
                 </span>
                 <span className="font-body text-base font-bold text-deep-navy">
-                  ${subtotal.toLocaleString()}
+                  USD {subtotal.toLocaleString()}
                 </span>
               </div>
               <Button
@@ -143,7 +143,7 @@ export default function SponsorshipCartMenu({ onOpen }) {
                 className="w-full"
               >
                 {cartCount > 0
-                  ? `Continue sponsorship · $${subtotal.toLocaleString()}`
+                  ? `Continue sponsorship · USD ${subtotal.toLocaleString()}`
                   : "Sponsorship checkout"}
               </Button>
             </div>

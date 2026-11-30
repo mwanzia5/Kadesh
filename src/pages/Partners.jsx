@@ -58,7 +58,7 @@ const SPONSORSHIP_OPPORTUNITIES = [
   {
     icon: HeartPulse,
     title: "Sponsor a Child",
-    amount: "$35/month",
+    amount: "USD 35/month",
     description:
       "Cover a child's education, meals, and healthcare — transforming one life at a time.",
     link: "/donate",
@@ -66,7 +66,7 @@ const SPONSORSHIP_OPPORTUNITIES = [
   {
     icon: GraduationCap,
     title: "Fund a School",
-    amount: "$500",
+    amount: "USD 500",
     description:
       "Provide learning materials, furniture, and resources for an entire classroom of students.",
     link: "/donate",
@@ -74,7 +74,7 @@ const SPONSORSHIP_OPPORTUNITIES = [
   {
     icon: HeartPulse,
     title: "Health Initiative",
-    amount: "$250",
+    amount: "USD 250",
     description:
       "Support mobile clinics and community health outreach serving rural populations.",
     link: "/donate",
@@ -82,7 +82,7 @@ const SPONSORSHIP_OPPORTUNITIES = [
   {
     icon: Droplets,
     title: "Clean Water Project",
-    amount: "$100",
+    amount: "USD 100",
     description:
       "Install water purification systems that provide safe drinking water to entire villages.",
     link: "/donate",

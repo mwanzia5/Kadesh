@@ -52,7 +52,7 @@ function formatDate(value) {
       });
 }
 
-const money = (value) => `$${Number(value || 0).toLocaleString()}`;
+const money = (value) => `USD ${Number(value || 0).toLocaleString()}`;
 
 export function sponsorshipPlanLabel(sponsorship) {
   if (sponsorship.monthly_amount)
@@ -364,7 +364,7 @@ export default function SponsorshipCard({
                             : "text-slate-600 hover:bg-white hover:text-deep-navy",
                         )}
                       >
-                        {plan === "monthly" ? "Monthly · $25/mo" : "One-time · $100"}
+                        {plan === "monthly" ? "Monthly · USD 25/mo" : "One-time · USD 300"}
                       </button>
                     ))}
                   </div>

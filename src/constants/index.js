@@ -177,3 +177,21 @@ export const TESTIMONIALS = [
     avatar: null,
   },
 ];
+
+// Office addresses shown in the footer (same as the Contact page).
+export const OFFICE_ADDRESSES = [
+  {
+    name: "Head Office — Uganda",
+    lines: [
+      "Bulemezi Block 30, Plot No. 106,",
+      "Nakaseta (Mpande), Kalule, Uganda.",
+    ],
+  },
+  {
+    name: "Branch Office — Kenya",
+    lines: [
+      "Syokimau, Quarry Road, 350 Mtr off",
+      "Syokimau Katani Rd, Nairobi, Kenya.",
+    ],
+  },
+];
