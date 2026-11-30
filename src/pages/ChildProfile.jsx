@@ -199,13 +199,15 @@ export default function ChildProfile() {
                     )}
                   </div>
                   <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                       <h1 className="font-display text-headline-lg text-deep-navy">
                         {child.first_name}
                       </h1>
-                      <StatusBadge status={child.sponsorship_status} funding={funding.data?.[id]} />
-                      <FundingProgress funding={funding.data?.[id]} />
+                      <div className="shrink-0 pt-1">
+                        <StatusBadge status={child.sponsorship_status} funding={funding.data?.[id]} />
+                      </div>
                     </div>
+                    <FundingProgress funding={funding.data?.[id]} className="mb-5" />
                     <div className="flex flex-wrap items-center gap-4 mb-6">
                       <span className="inline-flex items-center gap-1.5 font-body text-body-md text-on-surface-variant">
                         <Calendar className="h-4 w-4" />

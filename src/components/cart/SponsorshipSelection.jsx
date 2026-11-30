@@ -97,6 +97,28 @@ export function SponsorshipPlanSelect({
 }) {
   const groupId = useId();
   const options = ANNUAL_SPONSORSHIP_PLANS.map(getSponsorshipOption);
+  if (options.length === 1) {
+    const [option] = options;
+    return (
+      <div className="text-sm text-slate-600">
+        <p className="mb-2 font-semibold text-deep-navy">
+          {name || "Support option"}
+        </p>
+        <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-blue-950">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-semibold">
+              <span>{option.label}</span>
+              <span>USD {option.amount} for the year</span>
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-slate-600">
+              {option.description}. One payment.
+            </span>
+          </span>
+        </div>
+      </div>
+    );
+  }
   return (
     <fieldset disabled={disabled} className="space-y-2 text-sm text-slate-600">
       <legend className="mb-1 font-semibold text-deep-navy">
@@ -318,13 +340,15 @@ export function SponsorshipCartSelection({
           );
         })}
       </div>
-      <div className="mt-3 flex justify-between rounded-xl bg-blue-50 p-4 font-semibold text-deep-navy">
-        <span>Total{frequency === "monthly" ? " per month" : ""}</span>
-        <span>USD {subtotal.toLocaleString()}</span>
-      </div>
-      <p className="mt-3 text-xs leading-5 text-slate-500">
+      {!compact && (
+        <div className="mt-3 flex justify-between rounded-xl bg-blue-50 p-4 font-semibold text-deep-navy">
+          <span>Total{frequency === "monthly" ? " per month" : ""}</span>
+          <span>USD {subtotal.toLocaleString()}</span>
+        </div>
+      )}
+      <p className={`mt-3 text-xs leading-5 text-slate-500 ${compact ? "px-4" : ""}`}>
         {!editable
-          ? "Choose or change each child’s support option and amount at sponsorship checkout."
+          ? "You can switch between one payment and monthly at checkout."
           : frequency === "monthly"
             ? "Monthly support is paid through checkout each month: USD 25 or USD 50 per child toward a USD 300 yearly target. Once a child reaches USD 300 for the year, you'll be asked to choose another child."
             : "One payment supports all selected children: USD 300 per child for a full year. Each child can receive up to USD 300 per year."}
