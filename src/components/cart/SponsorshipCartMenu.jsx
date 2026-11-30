@@ -1,7 +1,7 @@
 import { useEffect, useRef, useId } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { HandHeart, Heart } from "lucide-react";
+import { ArrowRight, HandHeart, Heart } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useSponsorshipCart } from "@/context/SponsorshipCartContext";
 import { SponsorshipCartSelection } from "./SponsorshipSelection";
@@ -11,8 +11,15 @@ import { captureEvent } from "@/lib/analytics";
 // Cart summary; support options and amounts are chosen at checkout.
 
 export default function SponsorshipCartMenu({ onOpen }) {
-  const { cartItems, cartCount, subtotal, isCartOpen, toggleCart, closeCart } =
-    useSponsorshipCart();
+  const {
+    cartItems,
+    cartCount,
+    subtotal,
+    frequency,
+    isCartOpen,
+    toggleCart,
+    closeCart,
+  } = useSponsorshipCart();
   const ref = useRef(null);
   const triggerRef = useRef(null);
   const panelId = useId();
@@ -92,7 +99,7 @@ export default function SponsorshipCartMenu({ onOpen }) {
                 Children to sponsor
               </p>
               <p className="font-body text-xs text-on-surface-variant">
-                Review your children, then choose support options at checkout.
+                Review the children you&apos;ve chosen, then continue to checkout.
               </p>
             </div>
 
@@ -118,35 +125,33 @@ export default function SponsorshipCartMenu({ onOpen }) {
                 <Link
                   to="/sponsor-a-child"
                   onClick={closeCart}
-                  className="mt-3 inline-block text-sm font-semibold text-blue-700 underline"
+                  className="mx-4 mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  Choose more children
+                  + Choose more children
                 </Link>
               </div>
             )}
 
-            <div className="p-4 border-t border-soft-accent/60">
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-body text-sm text-on-surface-variant">
-                  Total
-                </span>
-                <span className="font-body text-base font-bold text-deep-navy">
-                  USD {subtotal.toLocaleString()}
-                </span>
+            {cartCount > 0 && (
+              <div className="sticky bottom-0 border-t border-soft-accent/60 bg-white p-4">
+                <div className="mb-3 flex items-baseline justify-between">
+                  <span className="font-body text-sm text-on-surface-variant">
+                    Total{frequency === "monthly" ? " per month" : ""}
+                  </span>
+                  <span className="font-display text-xl font-bold text-deep-navy">
+                    USD {subtotal.toLocaleString()}
+                  </span>
+                </div>
+                <Link
+                  to={SPONSORSHIP_CHECKOUT}
+                  onClick={checkout}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1e5bab] px-4 py-3 font-body text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(30,91,171,0.6)] transition-colors hover:bg-[#174a8d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e5bab]/40 focus-visible:ring-offset-2"
+                >
+                  Continue to checkout
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
-              <Button
-                variant="lightblue"
-                size="sm"
-                as={Link}
-                to={SPONSORSHIP_CHECKOUT}
-                onClick={checkout}
-                className="w-full"
-              >
-                {cartCount > 0
-                  ? `Continue sponsorship · USD ${subtotal.toLocaleString()}`
-                  : "Sponsorship checkout"}
-              </Button>
-            </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
