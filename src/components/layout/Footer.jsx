@@ -40,11 +40,11 @@ const programLinks = PROGRAM_CATEGORIES.map(({ title, href }) => ({
 }));
 
 const linkClass =
-  "group inline-flex items-center gap-1.5 font-body text-sm text-white/70 transition-colors hover:text-white";
+  "group inline-flex items-center gap-1.5 font-body text-base text-white/75 transition-colors hover:text-white";
 
 function FooterHeading({ children }) {
   return (
-    <h3 className="mb-3 font-body text-xs font-bold uppercase tracking-[0.18em] text-[#9cc3ff]">
+    <h3 className="mb-3 font-body text-sm font-bold uppercase tracking-[0.18em] text-[#9cc3ff]">
       {children}
     </h3>
   );
@@ -57,7 +57,7 @@ export default function Footer() {
   return (
     <footer className="bg-gradient-to-b from-[#0b2342] to-[#071a33] text-white">
       {/* Main */}
-      <div className="mx-auto max-w-[1280px] px-5 py-12 md:px-16 md:py-[4.5rem]">
+      <div className="mx-auto max-w-[1280px] px-5 py-10 md:px-16 md:py-14">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1fr_1.3fr] lg:gap-10">
           {/* Brand */}
           <div>
@@ -72,7 +72,7 @@ export default function Footer() {
                 className="h-10 w-auto"
               />
             </Link>
-            <p className="mt-3 max-w-xs font-body text-sm leading-6 text-white/70">
+            <p className="mt-3 max-w-xs font-body text-base leading-7 text-white/75">
               {SITE_CONFIG.description}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -142,13 +142,13 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <FooterHeading>Get in touch</FooterHeading>
-            <ul className="space-y-2.5 font-body text-sm text-white/70">
+            <ul className="space-y-2 font-body text-base text-white/75">
               <li>
                 <a
                   href={`mailto:${SITE_CONFIG.email}`}
                   className="flex items-start gap-3 transition-colors hover:text-white"
                 >
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
+                  <Mail className="mt-1 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
                   <span className="break-all">{SITE_CONFIG.email}</span>
                 </a>
               </li>
@@ -157,13 +157,13 @@ export default function Footer() {
                   href={phoneHref}
                   className="flex items-start gap-3 transition-colors hover:text-white"
                 >
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
+                  <Phone className="mt-1 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
                   {SITE_CONFIG.phone}
                 </a>
               </li>
               {OFFICE_ADDRESSES.map((office) => (
                 <li key={office.name} className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
+                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#9cc3ff]" aria-hidden="true" />
                   <address className="not-italic leading-5">
                     <span className="block font-semibold text-white/90">
                       {office.name}
@@ -184,10 +184,10 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-1.5 px-5 py-4 text-center md:flex-row md:px-16 md:text-left">
-          <p className="font-body text-xs text-white/50">
+          <p className="font-body text-sm text-white/55">
             &copy; {year} {SITE_CONFIG.fullName}. All rights reserved.
           </p>
-          <p className="font-body text-xs text-white/50">
+          <p className="font-body text-sm text-white/55">
             {SITE_CONFIG.tagline}
           </p>
         </div>
