@@ -2,6 +2,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFAB from "./WhatsAppFAB";
 import ScrollToTop from "./ScrollToTop";
+import BackToTop from "./BackToTop";
 
 export default function Layout({ children }) {
   return (
@@ -18,6 +19,7 @@ export default function Layout({ children }) {
         {children}
       </main>
       <Footer />
+      <BackToTop />
       <WhatsAppFAB />
     </div>
   );
