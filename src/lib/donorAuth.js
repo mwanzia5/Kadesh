@@ -62,6 +62,18 @@ function authCallbackUrl(redirectTo, suppliedOrigin) {
   return callback.toString();
 }
 
+// Supabase reports "no account for this email" on a login code request as
+// otp_disabled / "Signups not allowed for otp", not as a missing user.
+export function isAccountNotFoundError(error, action = "send") {
+  if (action !== "send") return false;
+  return (
+    ["otp_disabled", "user_not_found"].includes(error?.code) ||
+    /signups not allowed.*otp|user not found/i.test(
+      String(error?.message || ""),
+    )
+  );
+}
+
 export function getAuthErrorMessage(error, action = "send") {
   const code = error?.code || "";
   const message = String(error?.message || "").toLowerCase();
@@ -82,6 +94,8 @@ export function getAuthErrorMessage(error, action = "send") {
     return "Enter a valid email address.";
   if (code === "invalid_otp_format")
     return "Enter the 6–10 digit code from your email.";
+  if (isAccountNotFoundError(error, action))
+    return "We couldn’t find an account with this email. Please create an account first, then log in.";
   if (
     [
       "otp_expired",
@@ -99,11 +113,6 @@ export function getAuthErrorMessage(error, action = "send") {
     /email.*not authorized/.test(message)
   )
     return "Email delivery is not ready yet. Please contact Kadesh for help signing in.";
-  if (
-    code === "user_not_found" ||
-    /signups not allowed.*otp|user not found/.test(message)
-  )
-    return "We couldn’t send a sign-in code. Check your email address or choose Create an account.";
   if (["email_provider_disabled", "signup_disabled"].includes(code)) {
     return action === "google"
       ? "Google sign-in is unavailable right now. Please continue with your email."

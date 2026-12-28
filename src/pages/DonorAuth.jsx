@@ -19,6 +19,7 @@ import { useDonorAuth } from "@/context/DonorAuthContext";
 import {
   getAuthErrorMessage,
   getSafeAuthRedirect,
+  isAccountNotFoundError,
   normalizeEmail,
   OTP_RESEND_SECONDS,
 } from "@/lib/donorAuth";
@@ -90,6 +91,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
         ? "We couldn't complete sign-in. Please request a new code or try again."
         : ""),
   );
+  const [needsAccount, setNeedsAccount] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
   const [retryAt, setRetryAt] = useState(readCooldown);
@@ -146,6 +148,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     busyRef.current = true;
     setBusy("send");
     setError("");
+    setNeedsAccount(false);
     setNotice("");
     const normalizedEmail = normalizeEmail(email);
     const [firstName, ...rest] = name.trim().split(/\s+/);
@@ -173,6 +176,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     } catch (err) {
       if (!mounted.current) return;
       setError(getAuthErrorMessage(err, "send"));
+      setNeedsAccount(isAccountNotFoundError(err, "send"));
       if (err.status === 429 || err.code === "over_email_send_rate_limit")
         startCooldown();
     } finally {
@@ -195,6 +199,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     busyRef.current = true;
     setBusy("verify");
     setError("");
+    setNeedsAccount(false);
     setNotice("");
     try {
       await verifyEmailCode({ email, token });
@@ -214,6 +219,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     busyRef.current = true;
     setBusy("google");
     setError("");
+    setNeedsAccount(false);
     try {
       await signInWithGoogle({ redirectTo, origin: window.location.origin });
     } catch (err) {
@@ -228,6 +234,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     setStep("details");
     setToken("");
     setError("");
+    setNeedsAccount(false);
     setNotice("");
     window.setTimeout(() => emailInput.current?.focus(), 0);
   }
@@ -236,12 +243,16 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
     if (busyRef.current || !emailInput.current?.reportValidity()) return;
     setEmail(normalizeEmail(email));
     setError("");
+    setNeedsAccount(false);
     setNotice("");
     setStep("code");
   }
 
   const loginUrl = "/login?redirect=" + encodeURIComponent(redirectTo);
   const signupUrl = "/signup?redirect=" + encodeURIComponent(redirectTo);
+  // Carries the address over so a new donor doesn't have to type it again.
+  const createAccountUrl =
+    signupUrl + "&email=" + encodeURIComponent(normalizeEmail(email));
 
   return (
     <div className="mx-auto w-full max-w-md font-body">
@@ -313,7 +324,18 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
           className="mb-5 flex gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm leading-relaxed text-red-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <div>
+            <p>{error}</p>
+            {needsAccount && (
+              <Link
+                to={createAccountUrl}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-md font-bold text-deep-navy underline underline-offset-4 hover:text-vibrant-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vibrant-blue"
+              >
+                Create account
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         </div>
       )}
       {notice && (
