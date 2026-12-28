@@ -20,6 +20,7 @@ import {
   getAuthErrorMessage,
   getSafeAuthRedirect,
   isAccountNotFoundError,
+  isFullName,
   normalizeEmail,
   OTP_RESEND_SECONDS,
 } from "@/lib/donorAuth";
@@ -102,6 +103,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
   const mounted = useRef(true);
   const codeInput = useRef(null);
   const emailInput = useRef(null);
+  const nameInput = useRef(null);
   const signup = mode === "signup";
   const remaining = Math.max(0, Math.ceil((retryAt - now) / 1000));
 
@@ -137,8 +139,10 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
   async function requestCode(event) {
     event?.preventDefault();
     if (busyRef.current || Date.now() < retryAt) return;
-    if (step === "details" && signup && !name.trim()) {
-      setError("Please enter your name.");
+    if (step === "details" && signup && !isFullName(name)) {
+      setError("Please enter your full name (first and last name).");
+      setNeedsAccount(false);
+      nameInput.current?.focus();
       return;
     }
     if (CAPTCHA_ENABLED && !captchaToken) {
@@ -392,6 +396,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
                   Full name
                 </label>
                 <input
+                  ref={nameInput}
                   id="auth-name"
                   name="name"
                   autoComplete="name"
@@ -400,7 +405,7 @@ function AuthForm({ mode, redirectTo, initialEmail = "" }) {
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   disabled={Boolean(busy)}
-                  placeholder="Your name"
+                  placeholder="First and last name"
                   className={inputClass}
                 />
               </div>
