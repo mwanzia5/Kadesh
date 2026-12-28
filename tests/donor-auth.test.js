@@ -5,6 +5,7 @@ import {
   normalizeEmail,
   getSafeAuthRedirect,
   getAuthErrorMessage,
+  isAccountNotFoundError,
   createDonorAuthActions,
   loadDonorProfile,
 } from "../src/lib/donorAuth.js";
@@ -317,19 +318,35 @@ test("auth errors give actionable messages without echoing raw provider internal
   );
   assert.match(
     getAuthErrorMessage({ code: "user_not_found" }),
-    /Create an account/,
+    /create an account first/,
   );
   assert.match(
     getAuthErrorMessage({
       code: "signup_disabled",
       message: "Signups not allowed for otp",
     }),
-    /Create an account/,
+    /create an account first/,
   );
   assert.doesNotMatch(
     getAuthErrorMessage({ message: "secret backend internals" }),
     /secret|backend|internals/,
   );
+});
+
+test("logging in without an account asks the donor to create one, not to retry a code", () => {
+  const error = {
+    code: "otp_disabled",
+    status: 422,
+    message: "Signups not allowed for otp",
+  };
+  assert.equal(isAccountNotFoundError(error, "send"), true);
+  assert.match(getAuthErrorMessage(error, "send"), /create an account first/);
+  assert.doesNotMatch(getAuthErrorMessage(error, "send"), /expired/);
+  // A wrong or old code must still be reported as a code problem.
+  const expired = { code: "otp_expired", status: 403 };
+  assert.equal(isAccountNotFoundError(expired, "verify"), false);
+  assert.match(getAuthErrorMessage(expired, "verify"), /invalid or has expired/);
+  assert.equal(isAccountNotFoundError({ status: 429 }, "send"), false);
 });
 
 test("Google sign-in rejects a success response without a provider redirect", async () => {
