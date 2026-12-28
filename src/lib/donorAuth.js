@@ -4,6 +4,15 @@ export function normalizeEmail(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
+// A full name needs a first and a last name: at least two words that each
+// contain a letter. Any alphabet, initials and longer names are accepted.
+export function isFullName(value) {
+  if (typeof value !== "string") return false;
+  return (
+    value.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length >= 2
+  );
+}
+
 function authError(code, message) {
   return Object.assign(new Error(message), { code });
 }

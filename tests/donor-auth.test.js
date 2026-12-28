@@ -6,6 +6,7 @@ import {
   getSafeAuthRedirect,
   getAuthErrorMessage,
   isAccountNotFoundError,
+  isFullName,
   createDonorAuthActions,
   loadDonorProfile,
 } from "../src/lib/donorAuth.js";
@@ -86,6 +87,21 @@ test("email normalization is stable and does not accept missing input", () => {
   );
   assert.equal(normalizeEmail(null), "");
   assert.equal(OTP_RESEND_SECONDS, 60);
+});
+
+test("a full name needs a first and a last name", () => {
+  for (const name of [
+    "Amina Otieno",
+    "  Amina   Otieno  ",
+    "Amina Grace Otieno",
+    "Mary-Jane O'Neil",
+    "B Doddapanni",
+    "José Núñez",
+    "సిరి గోవిందు",
+  ])
+    assert.equal(isFullName(name), true, name);
+  for (const name of ["", "   ", "Amina", " Amina ", "Amina 123", "Amina .", null])
+    assert.equal(isFullName(name), false, String(name));
 });
 
 test("donor redirects preserve legitimate checkout parameters", () => {
